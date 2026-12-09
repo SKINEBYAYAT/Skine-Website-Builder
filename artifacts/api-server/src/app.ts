@@ -3,6 +3,7 @@ import cors from "cors";
 import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { requireAdminMutation } from "./middlewares/admin-mutation";
 
 const app: Express = express();
 
@@ -29,13 +30,17 @@ app.use(
 // If not set, all origins are allowed (fine for development; set it on Render).
 const rawCorsOrigin = process.env.CORS_ORIGIN;
 const corsOrigin: string | string[] | boolean = rawCorsOrigin
-  ? rawCorsOrigin.split(",").map((s) => s.trim())
-  : true;
+  ? rawCorsOrigin.split(",").map((s) => s.trim()).filter(Boolean)
+  : process.env.NODE_ENV === "development"
+    ? true
+    : [];
 
 app.use(cors({ origin: corsOrigin, credentials: true }));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "100kb" }));
+app.use(express.urlencoded({ extended: true, limit: "100kb" }));
 
-app.use("/api", router);
+// Legacy content-management routes are public-read only. Every write is denied
+// unless a verified Supabase session belongs to an explicitly allowlisted admin.
+app.use("/api", requireAdminMutation, router);
 
 export default app;
