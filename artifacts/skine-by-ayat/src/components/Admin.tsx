@@ -19,11 +19,6 @@ async function readAdminResponse(res: Response) {
   return body;
 }
 
-// ─── Password ─────────────────────────────────────────────────────────────────
-const RAW_PW = import.meta.env.VITE_ADMIN_PASSWORD;
-const ADMIN_PASSWORD =
-  typeof RAW_PW === 'string' && RAW_PW.trim() !== '' ? RAW_PW.trim() : 'skine2025';
-
 type Collection = 'reviews' | 'before-after';
 interface APIImage { filename: string; url: string; }
 type Status = { type: 'success' | 'error'; message: string } | null;
